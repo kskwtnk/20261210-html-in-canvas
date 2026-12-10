@@ -28,7 +28,6 @@ canvas {
   width: 100%;
   overflow: auto;
   padding: 24px;
-  background: white;
 }
 
 .enhanced #content {

@@ -28,7 +28,7 @@ async function start() {
   const context = canvas.getContext('webgpu');
   if (!context) throw new Error('WebGPU context unavailable');
   const format = navigator.gpu.getPreferredCanvasFormat();
-  context.configure({ device, format, alphaMode: 'opaque' });
+  context.configure({ device, format, alphaMode: 'premultiplied' });
 
   const response = await fetch(new URL("./blur.wgsl", import.meta.url));
   if (!response.ok) throw new Error("Could not load blur.wgsl");
@@ -79,11 +79,11 @@ async function start() {
         verticalGroup = makeGroup(verticalPipeline, intermediate);
       }
       device.queue.writeBuffer(uniform, 0, new Float32Array([scale]));
-      device.queue.drawElementImageToTexture({ source: content }, { texture, size: { width, height } });
+      device.queue.drawElementImageToTexture({ source: content }, { texture, size: { width, height }, premultipliedAlpha: true });
       const encoder = device.createCommandEncoder();
-      const horizontalPass = encoder.beginRenderPass({ colorAttachments: [{ view: intermediate.createView(), loadOp: 'clear', storeOp: 'store', clearValue: [1, 1, 1, 1] }] });
+      const horizontalPass = encoder.beginRenderPass({ colorAttachments: [{ view: intermediate.createView(), loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 0] }] });
       horizontalPass.setPipeline(horizontalPipeline); horizontalPass.setBindGroup(0, horizontalGroup); horizontalPass.draw(3); horizontalPass.end();
-      const verticalPass = encoder.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store', clearValue: [1, 1, 1, 1] }] });
+      const verticalPass = encoder.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 0] }] });
       verticalPass.setPipeline(verticalPipeline); verticalPass.setBindGroup(0, verticalGroup); verticalPass.draw(3); verticalPass.end();
       device.queue.submit([encoder.finish()]);
       canvas.updateElementGeometry(content, { canvasTransform: new DOMMatrix() });
