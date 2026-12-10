@@ -17,8 +17,16 @@ Chrome 157 以降などの対応ブラウザで <http://localhost:8000> を開�
 3. WGSL のフラグメントシェーダーで、横方向と縦方向の 2 パスに分けてガウスぼかしをかけます。上下端に近づくほどぼかしの半径を大きくし、中央は元のテクスチャを表示します。
 4. `updateElementGeometry()` で Canvas 上の描画位置と DOM のヒットテスト位置を揃えます。
 
+スクロールするのは `body` ではなく Canvas 内の `#content` です。そのスクロールバーもテクスチャに含まれてぼけるため、内側のバーは隠し、Canvas の外に設けたスクロール領域と位置・長さを同期しています。非対応環境では外側のバーを使わず、通常のスクロールバーを表示します。
+
 ぼかしは隣接する画素をガウス分布で重み付けして合成します。Canvas の描画倍率は最大 2 です。シェーダーは `blur.wgsl` に分離しています。
 
 ぼかしの最大半径は 32 CSS ピクセル、適用範囲は上下それぞれ画面の 25% です。ぼかしのない領域から端に向かって、2 乗の ease-in 曲線で半径を増やします。これらの値は `blur.wgsl` に記述しています。
+
+## スクロールの計測
+
+上記のローカルサーバーを起動し、対応ブラウザで <http://localhost:8000/benchmark.html> を開きます。約2秒の準備後、本文側と外側のスクロール領域をそれぞれ4秒間、高速に往復させ、結果を画面に表示します。測定中はタブを表示したままにしてください。ページを再読み込みすると再実行します。
+
+結果には Canvas サイズ、スクロール範囲、`requestAnimationFrame` の間隔、各コールバック時点でのスクロール位置の差、`paint` イベントの数が含まれます。これは JavaScript による `scrollTop` の操作であり、実際のホイール・タッチ・ドラッグ操作や GPU の描画完了時間を直接計測するものではありません。背景タブや他の負荷、ウィンドウサイズで結果は変わります。過去の結果と試行錯誤は [調査メモ](NOTES.md) を参照してください。
 
 参考: [HTML in WebGPU canvas](https://developer.chrome.com/docs/web-platform/html-in-canvas/webgpu)、[Chrome 157 での正式リリース](https://developer.chrome.com/blog/html-in-canvas)、[HTML-in-Canvas updates](https://developer.chrome.com/blog/html-in-canvas-ot-changes)

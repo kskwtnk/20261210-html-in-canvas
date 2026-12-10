@@ -2,8 +2,11 @@ const canvas = document.querySelector('#canvas');
 const content = document.querySelector('#content');
 const stage = document.querySelector('#stage');
 const status = document.querySelector('#status');
+const scrollbar = document.querySelector('#scrollbar');
+const spacer = document.querySelector('#scrollbar-spacer');
 
 function fallback(message) {
+  stage.classList.remove('enhanced');
   stage.classList.add('fallback');
   stage.append(content);
   status.textContent = message;
@@ -36,6 +39,26 @@ async function start() {
   const sampler = device.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'clamp-to-edge', addressModeV: 'clamp-to-edge' });
   const uniform = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   let texture, intermediate, horizontalGroup, verticalGroup, width = 0, height = 0;
+
+  // The external scroll area mirrors the content, but is never copied to the GPU.
+  stage.classList.add('enhanced');
+  function updateScrollbar() {
+    spacer.style.height = `${scrollbar.clientHeight + content.scrollHeight - content.clientHeight}px`;
+    scrollbar.scrollTop = content.scrollTop;
+  }
+  const contentObserver = new ResizeObserver(updateScrollbar);
+  contentObserver.observe(content);
+  for (const child of content.children) contentObserver.observe(child);
+  content.addEventListener('load', updateScrollbar, true);
+  document.fonts.ready.then(updateScrollbar);
+  scrollbar.addEventListener('scroll', () => {
+    if (Math.abs(content.scrollTop - scrollbar.scrollTop) > 0.5) content.scrollTop = scrollbar.scrollTop;
+  }, { passive: true });
+  content.addEventListener('scroll', () => {
+    if (Math.abs(scrollbar.scrollTop - content.scrollTop) > 0.5) scrollbar.scrollTop = content.scrollTop;
+    canvas.requestPaint();
+  }, { passive: true });
+  updateScrollbar();
 
   canvas.addEventListener('paint', () => {
     try {
@@ -70,7 +93,6 @@ async function start() {
     }
   });
   new ResizeObserver(() => canvas.requestPaint()).observe(canvas);
-  content.addEventListener('scroll', () => canvas.requestPaint(), { passive: true });
   canvas.requestPaint();
 }
 
