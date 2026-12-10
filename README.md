@@ -19,10 +19,6 @@ Chrome 157 以降などの対応ブラウザで <http://localhost:8000> を開�
 
 ぼかしは隣接する画素をガウス分布で重み付けして合成します。Canvas の描画倍率は最大 2 です。シェーダーは `blur.wgsl` に分離しています。
 
-## 設定
-
-ページ上部の入力欄で、半径（CSS ピクセル）、上下端からの範囲（画面の高さに対する割合）、変化の曲線を変更できます。値は入力時に反映されます。曲線は、ぼかしのない領域から端に向かう変化で、線形、スムーズ（smoothstep）、ゆっくり始まる（2 乗）、ゆっくり終わる（2 次の ease-out）を選べます。
-
-初期値は `config.js` で変更できます。また URL パラメータで初期値を指定できます。`edge` は 0.01〜0.5 の割合です。例: <http://localhost:8000/?blur=50&edge=0.4&easing=ease-in>。対応する `easing` は `linear`、`smooth`、`ease-in`、`ease-out` です。リセットは URL を含む読み込み時の値に戻します。入力値は再読み込み後には保存されません。
+ぼかしの最大半径は 32 CSS ピクセル、適用範囲は上下それぞれ画面の 25% です。ぼかしのない領域から端に向かって、2 乗の ease-in 曲線で半径を増やします。これらの値は `blur.wgsl` に記述しています。
 
 参考: [HTML in WebGPU canvas](https://developer.chrome.com/docs/web-platform/html-in-canvas/webgpu)、[Chrome 157 での正式リリース](https://developer.chrome.com/blog/html-in-canvas)、[HTML-in-Canvas updates](https://developer.chrome.com/blog/html-in-canvas-ot-changes)

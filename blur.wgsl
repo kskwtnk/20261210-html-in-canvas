@@ -1,6 +1,6 @@
 @group(0) @binding(0) var image: texture_2d<f32>;
     @group(0) @binding(1) var imageSampler: sampler;
-    struct Params { blur: f32, edge: f32, scale: f32, easing: f32 };
+    struct Params { scale: f32 };
     @group(0) @binding(2) var<uniform> params: Params;
     struct VertexOutput { @builtin(position) position: vec4f, @location(0) uv: vec2f };
     @vertex fn vertex(@builtin(vertex_index) i: u32) -> VertexOutput {
@@ -15,12 +15,9 @@
     fn blur(uv: vec2f, direction: vec2f) -> vec4f {
       let distance = min(uv.y, 1. - uv.y);
       // t moves from 0 at the clear region to 1 at the edge.
-      let t = clamp(1. - distance / params.edge, 0., 1.);
-      var amount = t;
-      if (params.easing == 1.) { amount = t * t * (3. - 2. * t); }
-      if (params.easing == 2.) { amount = t * t; }
-      if (params.easing == 3.) { amount = 1. - (1. - t) * (1. - t); }
-      let radius = params.blur * params.scale * amount;
+      let t = clamp(1. - distance / 0.25, 0., 1.);
+      let amount = t * t;
+      let radius = 32. * params.scale * amount;
       if (radius < 0.5) { return textureSampleLevel(image, imageSampler, uv, 0.); }
       let pixel = 1. / vec2f(textureDimensions(image));
       let sigma = max(radius / 3., 0.5);
