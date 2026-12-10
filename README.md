@@ -10,6 +10,24 @@ python3 -m http.server 8000
 
 Chrome 157 以降などの対応ブラウザで <http://localhost:8000> を開きます。WebGPU はセキュアコンテキスト（localhost または HTTPS）が必要です。HTML-in-Canvas は新しい API のため、ブラウザや環境によっては利用できません。デモは `content="drawable"` / `drawable` と `drawElementImageToTexture()` を使います。非対応の場合は通常の HTML を表示します。
 
+## 段階ごとのサンプル
+
+同じサーバーを起動し、各 URL を順番に開いてください。それぞれのディレクトリに必要な HTML、CSS、JavaScript、WGSL と画像が入っています。完成版やほかのステップのファイルを参照しません。
+
+1. [step1](http://localhost:8000/step1/)：普通の HTML ページ。`body` をスクロールします。
+2. [step2](http://localhost:8000/step2/)：WebGPU とシェーダーで Canvas 全体に単色を描きます。HTML の取り込みはまだ行いません。
+3. [step3](http://localhost:8000/step3/)：HTML をテクスチャに取り込み、そのまま描きます。スクロールは次の段階で追加します。
+4. [step4](http://localhost:8000/step4/)：Canvas 内の `#content` をスクロールし、表示を更新します。
+5. [step5](http://localhost:8000/step5/)：画面全体に横方向だけのガウスぼかしをかけます。
+6. [step6](http://localhost:8000/step6/)：中間テクスチャを追加し、横と縦の2パスで均一にぼかします。
+7. [step7](http://localhost:8000/step7/)：上下端に近づくほど強くぼかします。この段階ではスクロールバーもぼけます。
+8. [step8](http://localhost:8000/step8/)：スクロールバーを Canvas の外に分離します。本文の背景は白です。
+9. [step9](http://localhost:8000/step9/)：Canvas を透明にします。透過を見分けやすくするため、ページの背景を薄い青にしています。
+
+各ステップの `index.html`、`app.js`、`shader.wgsl`（step8・9 は `blur.wgsl`）を順に比べると、追加した処理を追えます。step1 は HTML と CSS のみです。step3 の本文は表示範囲で切り取られ、step4 からスクロールできます。
+
+各ステップの説明と記事を書くための参考情報は [記事用メモ](ARTICLE_GUIDE.md) にまとめています。
+
 ## 仕組み
 
 1. canvas の直下にスクロール可能な HTML 要素を `drawable` として置きます。
