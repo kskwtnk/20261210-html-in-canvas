@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Step 7 - HTML in Canvas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="canvas" content="drawable">
+    <div id="content" drawable tabindex="0" role="region" aria-label="スクロール可能なページ">
+        <header><h1>プログレッシブブラーのテスト</h1></header>
+        <main>
+          <p>これはスクロールしてぼかしを確認するためのダミーテキストです。</p>
+          <p>上下の端に近づくにつれて、文字や画像が少しずつぼやけます。</p>
+          <img src="landscape.svg" alt="山と太陽のイラスト">
+          <p>画面の中央では、テキストと画像がはっきりと見えます。</p>
+          <p>スクロールすると、同じ内容がぼけたり、はっきり見えたりします。</p>
+          <img src="landscape.svg" alt="山と太陽のイラスト">
+          <p>ここにもダミーテキストを並べています。</p>
+          <p>HTML の内容を Canvas に描き、WebGPU でぼかしています。</p>
+          <img src="landscape.svg" alt="山と太陽のイラスト">
+          <p>もう少しスクロールするとページの終わりです。</p>
+        </main>
+        <footer><p>ここまでです。</p></footer>
+      </div>
+  </canvas>
+  <p id="status" role="status" hidden></p>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
