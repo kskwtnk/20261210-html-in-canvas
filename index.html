@@ -1,16 +1,20 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>プログレッシブブラーのテスト</title>
+  <title>Progressive Blur on Live HTML</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="demo-intro">
+    <h1>Progressive Blur on Live HTML</h1>
+    <p>Scroll the content and watch the text and images blur near the top and bottom edges.</p>
+  </header>
   <div id="stage">
     <canvas id="canvas" content="drawable">
-      <div id="content" drawable tabindex="0" role="region" aria-label="スクロール可能なページ">
-        <header><h1>プログレッシブブラーのテスト</h1></header>
+      <div id="content" lang="ja" drawable tabindex="0" role="region" aria-label="スクロール可能なページ">
+        <header><h2>プログレッシブブラーのテスト</h2></header>
         <main>
           <p>これはスクロールしてぼかしを確認するためのダミーテキストです。</p>
           <p>上下の端に近づくにつれて、文字や画像が少しずつぼやけます。</p>
@@ -28,7 +32,7 @@
     </canvas>
     <div id="scrollbar" aria-hidden="true" tabindex="-1"><div id="scrollbar-spacer"></div></div>
   </div>
-  <p id="status" role="status" hidden></p>
+  <p id="status" class="demo-status" role="status" hidden></p>
   <script type="module" src="app.js"></script>
 </body>
 </html>
